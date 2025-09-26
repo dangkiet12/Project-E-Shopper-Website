@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model blog {
+  id         Int     @id @default(autoincrement())
+  title      String
+  desciption String
+  image      String?
+  content    String
+
+  comments comment[] // 1 blog có nhiều comment
+}
+
+model user {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique(map: "User_email_key")
+  phone    String?
+  avatar   String?
+  password String
+  address  String
+  country  String
+  level    Int     @default(0)
+
+  comments comment[] // 1 user có nhiều comment (ở các blog khác nhau)
+}
+
+model comment {
+  id          Int     @id @default(autoincrement())
+  comment     String
+  level       Int
+
+
+  // quan hệ với user
+  user    user @relation(fields: [id_user], references: [id])
+  id_user Int
+
+  // quan hệ với blog
+  blog    blog @relation(fields: [id_blog], references: [id])
+  id_blog Int
+
+  // đảm bảo 1 user chỉ được comment 1 lần trên 1 blog
+  @@unique([id_user, id_blog], map: "unique_user_blog_comment")
+}
